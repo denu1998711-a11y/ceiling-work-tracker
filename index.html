@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#163b36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ceiling Tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Ceiling Work Tracker</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182522;background:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#163b36;color:white;padding:22px 18px 18px}
+header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d6e7e2;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;margin:0 0 14px}
+nav button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#e1e9e5;color:#24423b;font-weight:700}
+nav button.active{background:#163b36;color:white}
+.card{background:white;border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 12px #142d2510}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px;color:#40534d}
+input,select{width:100%;padding:13px;border:1px solid #d5dfda;border-radius:10px;background:white;font:inherit;font-size:16px;color:#182522}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary{width:100%;border:0;border-radius:11px;background:#176b58;color:white;padding:14px;font-size:16px;font-weight:750;margin-top:16px}
+button.secondary{border:1px solid #cbd9d2;border-radius:10px;background:#f7faf8;color:#23463b;padding:11px;font-weight:650}
+button.danger{border:1px solid #f0caca;color:#a02b2b;background:#fff7f7;border-radius:9px;padding:8px}
+button:disabled{opacity:.45}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.metric{background:#f1f6f3;padding:12px;border-radius:12px}
+.metric small{display:block;color:#61736b;font-size:12px}.metric strong{font-size:18px;display:block;margin-top:4px;overflow-wrap:anywhere}
+.preview{background:#edf5f0;border-radius:12px;padding:12px;margin-top:12px;line-height:1.8;font-size:14px}
+.item{border:1px solid #e3eae6;border-radius:12px;padding:13px;margin:10px 0}
+.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.item h3{font-size:15px;margin:0 0 5px}.muted{color:#687970;font-size:12px;line-height:1.6}
+.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#e8f2ed;color:#23604d;white-space:nowrap}
+.pill.no{background:#fff1e7;color:#99531c}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions button{font-size:12px}
+.hidden{display:none!important}
+.note{font-size:12px;color:#607168;line-height:1.6}
+hr{border:0;border-top:1px solid #e7ede9;margin:14px 0}
+footer{text-align:center;color:#829189;font-size:11px;padding:10px 0 24px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>Ceiling Work Tracker</h1><p>දෛනික වැඩ, ගෙවීම්, වියදම් සහ ලාභ ගණනය</p></header>
+<main>
+<nav>
+<button class="active" data-tab="add">නව වැඩ</button>
+<button data-tab="records">වැඩ ලැයිස්තුව</button>
+<button data-tab="summary">මාසික සාරාංශය</button>
+</nav>
+
+<section id="add">
+<div class="card">
+<h2 id="formTitle">අලුත් වැඩක් ඇතුළත් කරන්න</h2>
+<input type="hidden" id="editId">
+<div class="grid">
+<div><label for="date">දිනය</label><input id="date" type="date"></div>
+<div><label for="place">වැඩ කළ ස්ථානය</label><input id="place" placeholder="උදා: ගාල්ල"></div>
+</div>
+<label for="kind">සිවිලිම් වර්ගය</label>
+<select id="kind">
+<option value="flat">Panel Flat — රු. 65 / sqft</option>
+<option value="box">Panel Box — රු. 75 / sqft</option>
+<option value="outside">නිවාස වල එළිය වටේ — රු. 70 / sqft</option>
+<option value="mix">කලර් දෙකක් මික්ස් — රු. 70 / sqft</option>
+<option value="two">2×2 Ceiling — රු. 30 / sqft</option>
+</select>
+<div class="grid">
+<div><label for="area">වර්ග අඩි ප්‍රමාණය</label><input id="area" type="number" min="0" step="0.01" placeholder="උදා: 250"></div>
+<div><label for="expenses">මුළු වියදම් (රු.)</label><input id="expenses" type="number" min="0" step="0.01" placeholder="උදා: 2500"></div>
+</div>
+<label for="paid">මුදල් ලැබුණාද?</label>
+<select id="paid"><option value="no">නැහැ</option><option value="yes">ඔව්</option></select>
+<div class="preview" id="preview">ලැබිය යුතු මුදල: රු. 0<br>ලාභය: රු. 0<br>එක් අයෙකුගේ කොටස: රු. 0</div>
+<button class="primary" id="saveBtn">වැඩ සුරකින්න</button>
+<button class="secondary hidden" id="cancelEdit" style="width:100%;margin-top:8px">සංස්කරණය අවලංගු කරන්න</button>
+</div>
+<div class="card">
+<h2>Backup සහ Apple Notes</h2>
+<div class="actions">
+<button class="secondary" id="backupBtn">Backup ගොනුවක් ගන්න</button>
+<button class="secondary" id="notesBtn">Apple Notes වෙත යවන්න</button>
+<button class="secondary" id="restoreBtn">Backup එක Restore කරන්න</button>
+<input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+</div>
+<p class="note">Backup ගොනුව Files තුළ සුරකින්න. Apple Notes වෙත යැවීමට Share Sheet එකෙන් Notes තෝරන්න. Notes වෙත ස්වයංක්‍රීයව යැවීම iOS මඟින් අවසර නොදේ.</p>
+</div>
+</section>
+
+<section id="records" class="hidden">
+<div class="card"><h2>වැඩ ලැයිස්තුව</h2>
+<label for="filterMonth">මාසය තෝරන්න</label><input id="filterMonth" type="month">
+<div id="recordList"></div>
+</div>
+</section>
+
+<section id="summary" class="hidden">
+<div class="card"><h2>මාසික සාරාංශය</h2>
+<label for="summaryMonth">මාසය තෝරන්න</label><input id="summaryMonth" type="month">
+<div class="metrics" id="metrics"></div>
+<hr><div id="summaryCounts" class="note"></div>
+<div class="actions"><button class="secondary" id="monthNotesBtn">මේ මාසය Notes වෙත යවන්න</button></div>
+</div>
+</section>
+<footer>ඔබගේ දත්ත මෙම browser එකේම සුරැකේ. දත්ත නැතිවීම වැළැක්වීමට නිතර Backup ගන්න.</footer>
+</main>
+<script>
+const rates={flat:65,box:75,outside:70,mix:70,two:30};
+const names={flat:"Panel Flat",box:"Panel Box",outside:"නිවාස වල එළිය වටේ",mix:"කලර් දෙකක් මික්ස්",two:"2×2 Ceiling"};
+const $=id=>document.getElementById(id);
+const money=n=>"රු. "+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+let jobs=[];
+try{jobs=JSON.parse(localStorage.getItem("ceilingTrackerJobs")||"[]");if(!Array.isArray(jobs))jobs=[]}catch(e){jobs=[]}
+const today=new Date(), monthNow=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0");
+$("date").value=today.toISOString().slice(0,10);$("filterMonth").value=monthNow;$("summaryMonth").value=monthNow;
+function persist(){localStorage.setItem("ceilingTrackerJobs",JSON.stringify(jobs))}
+function calc(kind,area,expenses){const gross=(Number(area)||0)*(rates[kind]||0),profit=gross-(Number(expenses)||0);return {gross,profit,share:profit/2}}
+function preview(){const c=calc($("kind").value,$("area").value,$("expenses").value);$("preview").innerHTML=`ලැබිය යුතු මුදල: <b>${money(c.gross)}</b><br>ලාභය: <b>${money(c.profit)}</b><br>එක් අයෙකුගේ කොටස: <b>${money(c.share)}</b>`}
+["kind","area","expenses"].forEach(id=>$(id).addEventListener("input",preview));
+function resetForm(){$("editId").value="";$("place").value="";$("area").value="";$("expenses").value="";$("paid").value="no";$("kind").value="flat";$("date").value=today.toISOString().slice(0,10);$("formTitle").textContent="අලුත් වැඩක් ඇතුළත් කරන්න";$("saveBtn").textContent="වැඩ සුරකින්න";$("cancelEdit").classList.add("hidden");preview()}
+$("saveBtn").addEventListener("click",()=>{
+ const date=$("date").value,place=$("place").value.trim(),kind=$("kind").value,area=Number($("area").value),expenses=Number($("expenses").value||0);
+ if(!date||!place||!Number.isFinite(area)||area<=0||!Number.isFinite(expenses)||expenses<0){alert("දිනය, ස්ථානය සහ නිවැරදි වර්ග අඩි ප්‍රමාණය ඇතුළත් කරන්න.");return}
+ const job={id:$("editId").value||String(Date.now())+Math.random().toString(16).slice(2),date,place,kind,area,expenses,paid:$("paid").value==="yes"};
+ const idx=jobs.findIndex(x=>x.id===job.id);if(idx>=0)jobs[idx]=job;else jobs.unshift(job);
+ persist();resetForm();render();switchTab("records");
+});
+$("cancelEdit").onclick=resetForm;
+function editJob(id){const j=jobs.find(x=>x.id===id);if(!j)return;switchTab("add");$("editId").value=j.id;$("date").value=j.date;$("place").value=j.place;$("kind").value=j.kind;$("area").value=j.area;$("expenses").value=j.expenses;$("paid").value=j.paid?"yes":"no";$("formTitle").textContent="වැඩ විස්තර සංස්කරණය";$("saveBtn").textContent="වෙනස්කම් සුරකින්න";$("cancelEdit").classList.remove("hidden");preview()}
+function togglePaid(id){const j=jobs.find(x=>x.id===id);if(j){j.paid=!j.paid;persist();render()}}
+function deleteJob(id){if(confirm("මෙම වැඩ වාර්තාව මකා දමන්නද?")){jobs=jobs.filter(x=>x.id!==id);persist();render()}}
+function renderRecords(){const m=$("filterMonth").value;const list=jobs.filter(j=>!m||j.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));$("recordList").innerHTML=list.length?list.map(j=>{const c=calc(j.kind,j.area,j.expenses);return `<div class="item"><div class="itemtop"><div><h3>${esc(j.place)} — ${names[j.kind]}</h3><div class="muted">${j.date} · ${j.area} sqft · ${money(rates[j.kind])}/sqft</div></div><span class="pill ${j.paid?"":"no"}">${j.paid?"මුදල් ලැබී ඇත":"මුදල් ලැබී නැහැ"}</span></div><div class="muted">ලැබිය යුතු මුදල: ${money(c.gross)}<br>වියදම්: ${money(j.expenses)} · ලාභය: <b>${money(c.profit)}</b><br>එක් අයෙකුගේ කොටස: ${money(c.share)}</div><div class="actions"><button class="secondary" onclick="editJob('${j.id}')">සංස්කරණය</button><button class="secondary" onclick="togglePaid('${j.id}')">${j.paid?"නොලැබුණු ලෙස සලකන්න":"ලැබුණු ලෙස සලකන්න"}</button><button class="danger" onclick="deleteJob('${j.id}')">මකන්න</button></div></div>`}).join(""):"<p class='note'>මෙම මාසයට වැඩ වාර්තා නැහැ.</p>"}
+function renderSummary(){const m=$("summaryMonth").value,arr=jobs.filter(j=>!m||j.date.startsWith(m));let gross=0,exp=0,profit=0,paid=0;arr.forEach(j=>{const c=calc(j.kind,j.area,j.expenses);gross+=c.gross;exp+=j.expenses;profit+=c.profit;if(j.paid)paid++});$("metrics").innerHTML=[["ලැබිය යුතු මුළු මුදල",money(gross)],["මුළු වියදම්",money(exp)],["මුළු ලාභය",money(profit)],["එක් අයෙකුගේ ලාභ කොටස",money(profit/2)]].map(x=>`<div class="metric"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join("");$("summaryCounts").textContent=`වැඩ ගණන: ${arr.length} · මුදල් ලැබුණු වැඩ: ${paid} · මුදල් නොලැබුණු වැඩ: ${arr.length-paid}`}
+function render(){renderRecords();renderSummary()}
+$("filterMonth").onchange=renderRecords;$("summaryMonth").onchange=renderSummary;
+function switchTab(tab){document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==tab));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function report(arr,title){let lines=[title,"Ceiling Work Tracker",""];let totals={gross:0,expenses:0,profit:0};arr.forEach((j,i)=>{const c=calc(j.kind,j.area,j.expenses);totals.gross+=c.gross;totals.expenses+=j.expenses;totals.profit+=c.profit;lines.push(`${i+1}. ${j.date} | ${j.place} | ${names[j.kind]} | ${j.area} sqft`);lines.push(`ලැබිය යුතු මුදල: ${money(c.gross)} | වියදම්: ${money(j.expenses)} | ලාභය: ${money(c.profit)} | එක් අයෙකුගේ කොටස: ${money(c.share)} | ගෙවීම: ${j.paid?"ලැබුණා":"නැහැ"}`,"")});lines.push("සාරාංශය",`ලැබිය යුතු මුළු මුදල: ${money(totals.gross)}`,`මුළු වියදම්: ${money(totals.expenses)}`,`මුළු ලාභය: ${money(totals.profit)}`,`එක් අයෙකුගේ ලාභ කොටස: ${money(totals.profit/2)}`);return lines.join("\n")}
+async function shareText(text,filename){const file=new File([text],filename,{type:"text/plain"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Ceiling Work Tracker"});return}catch(e){if(e.name==="AbortError")return}}downloadBlob(text,filename,"text/plain")}
+function downloadBlob(content,name,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("notesBtn").onclick=()=>shareText(report(jobs,"සියලු වැඩ වාර්තා"),"Ceiling-Work-Report.txt");
+$("monthNotesBtn").onclick=()=>{const m=$("summaryMonth").value;shareText(report(jobs.filter(j=>j.date.startsWith(m)),`මාසික වාර්තාව - ${m}`),`Ceiling-Report-${m}.txt`)};
+$("backupBtn").onclick=()=>downloadBlob(JSON.stringify({app:"Ceiling Work Tracker",version:1,exported:new Date().toISOString(),jobs},null,2),"Ceiling-Tracker-Backup.json","application/json");
+$("restoreBtn").onclick=()=>$("restoreFile").click();
+$("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=Array.isArray(data)?data:data.jobs;if(!Array.isArray(incoming))throw Error();if(!confirm(`Backup එකේ වැඩ ${incoming.length}ක් තියෙනවා. දැනට ඇති වාර්තා වෙනුවට මේවා යොදන්නද?`))return;jobs=incoming;persist();render();alert("Backup එක Restore කළා.")}catch(err){alert("මෙම Backup ගොනුව කියවිය නොහැක.")}e.target.value=""};
+render();preview();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
